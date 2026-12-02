@@ -1,0 +1,320 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TraceShield | Welcome Back</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 35px 15px;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #976a1d, #f4f1d4, #bd9cdd);
+            color: #ab7439;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 440px;
+            position: relative;
+            margin-top: 10px;
+            padding: 10px 32px 35px;
+            border-radius: 38px;
+            background: rgba(255, 255, 255, 0.18);
+backdrop-filter: blur(18px);
+-webkit-backdrop-filter: blur(18px);
+            box-shadow: 0 20px 45px rgba(190, 21, 21, 0.28);
+            text-align: center;
+        }
+
+        .brand {
+            font-size: 30px;
+            font-weight: 800;
+            color: #954a0db1;
+            margin-bottom: 8px;
+        }
+
+        .heart {
+            font-size: 29px;
+            margin: 5px;
+        }
+
+        h1 {
+            font-size: 32px;
+            color: #954a0db1;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            font-size: 14px;
+            color: #9b89a7;
+            margin-bottom: 28px;
+        }
+
+        .input-group {
+            display: flex;
+            align-items: center;
+            min-height: 64px;
+            margin: 17px 0;
+            padding: 7px 14px;
+            background: #fff7f2;
+            border: 1px solid #eadce9;
+            border-radius: 40px;
+            box-shadow: 0 4px 10px rgba(187, 116, 16, 0.12);
+        }
+
+        .input-icon {
+            width: 45px;
+            height: 45px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 13px;
+            border-radius: 50%;
+            background: linear-gradient(145deg, #e9c2a0, #a64510);
+            color: white;
+            font-size: 21px;
+            box-shadow: 0 4px 8px rgba(178, 119, 17, 0.3);
+        }
+
+        .input-group input {
+            flex: 1;
+            min-width: 0;
+            border: none;
+            outline: none;
+            background: transparent;
+            font-size: 15px;
+            color: #746950;
+        }
+
+        .input-group input::placeholder {
+            color: #a797ac;
+        }
+
+        .toggle-password {
+            border: none;
+            background: transparent;
+            font-size: 19px;
+            cursor: pointer;
+            padding: 5px;
+        }
+
+        .login-button {
+            width: 100%;
+            margin-top: 20px;
+            padding: 16px;
+            border: none;
+            border-radius: 40px;
+            background: linear-gradient(135deg,  #f0b98cb1,  #954a0db1);
+            color: white;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 7px 15px rgba(110, 70, 155, .35);
+            transition: .2s;
+        }
+
+        .login-button:hover {
+            transform: translateY(-3px);
+        }
+
+        .message {
+            margin: 12px 0;
+            font-size: 13px;
+        }
+
+        .error { color: #c03950; }
+        .success { color: #27804b; }
+
+        .separator {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            margin: 24px 0;
+            color: #a08cab;
+            font-size: 14px;
+        }
+
+        .separator::before,
+        .separator::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: #ddcde1;
+        }
+
+        .signup {
+            color: #95849f;
+            font-size: 14px;
+        }
+
+        a {
+            color: #8055b6;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        @media(max-width: 480px) {
+            .login-card {
+                padding: 145px 20px 30px;
+            }
+
+            h1 { font-size: 28px; }
+        }
+     
+.message {
+    padding: 12px 15px;
+    margin: 12px 0 18px;
+    border-radius: 12px;
+    font-size: 14px;
+    text-align: center;
+    font-weight: 600;
+}
+
+.success-message {
+    background: #e8f7ed;
+    color: #237342;
+    border: 1px solid #b8e4c6;
+}
+
+.error-message {
+    background: #fff0f0;
+    color: #b42318;
+    border: 1px solid #f2c5c5;
+}
+
+    </style>
+</head>
+
+<body>
+
+<main class="login-card">
+
+  <!--  <img class="girl-image"
+         th:src="@{/images/login-girl.jpg}"
+         alt="TraceShield welcome character">-->
+
+    <div class="brand">TraceShield⚙️</div>
+    <div class="heart"></div>
+
+    <h1>Welcome Back</h1>
+    <p class="subtitle">Login to continue your journey</p>
+
+    <p class="message success" th:if="${param.registered}">
+        Account created successfully! Please login.
+    </p>
+
+    <p class="message success" th:if="${param.logout}">
+        You have logged out successfully.
+    </p>
+
+    <p class="message error" th:if="${param.error}">
+        Invalid username or password.
+    </p>
+    
+<!-- Registration Success Message--> 
+<div class="message success-message"
+     th:if="${param.registered}">
+    Account created successfully! Please login.
+</div>
+
+<!-- Recovery Code Display -->
+<div class="message success-message"
+     th:if="${recoveryCode != null}">
+
+    <strong>Your Recovery Code</strong>
+
+    <p style="margin-top: 10px; font-size: 18px;"
+       th:text="${recoveryCode}">
+    </p>
+
+    <p style="margin-top: 8px; font-size: 12px;">
+        Save this code safely. You will need it if you forget your password.
+    </p>
+</div>
+
+<!-- Login Error Message-->
+<div class="message error-message"
+     th:if="${param.error}">
+    Invalid username or password. Please try again.
+</div>
+ 
+<!-- Logout Message -->
+<div class="message success-message"
+     th:if="${param.logout}">
+    You have been logged out successfully.
+</div>
+
+
+    <form th:action="@{/login}" method="post">
+
+        <div class="input-group">
+            <span class="input-icon">👤</span>
+            <input type="text"
+                   name="username"
+                   placeholder="Username"
+                   autocomplete="username"
+                   required>
+        </div>
+
+        <div class="input-group">
+            <span class="input-icon">🔒</span>
+            <input type="password"
+                   id="password"
+                   name="password"
+                   placeholder="Password"
+                   autocomplete="current-password"
+                   required>
+
+            <button type="button"
+                    class="toggle-password"
+                    onclick="togglePassword()"
+                    aria-label="Show or hide password">👁️</button>
+        </div>
+
+        <button type="submit" class="login-button">
+            Login →
+        </button>
+
+    </form>
+    <p style="text-align: right; margin-top: 12px; font-size: 13px;">
+    <a th:href="@{/forgot-password}">
+        Forgot Password?
+    </a>
+</p>
+    <div class="separator">or</div>
+
+    <p class="signup">
+        Don't have an account?
+        <a th:href="@{/register}">Sign Up</a>
+    </p>
+
+</main>
+
+<script>
+    function togglePassword() {
+        const password = document.getElementById("password");
+
+        password.type =
+            password.type === "password" ? "text" : "password";
+    }
+</script>
+
+</body>
+</html>

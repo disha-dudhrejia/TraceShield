@@ -1,0 +1,306 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TraceShield | Create Account</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+     body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 35px 15px;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #976a1d, #f4f1d4, #bd9cdd);
+            color: #ab7439;
+        }
+        .register-card {
+            width: 100%;
+            max-width: 440px;
+            position: relative;
+            margin: 10px 0 10px 3%;
+            padding: 25px 32px 35px;
+            border-radius: 30px;
+            background: rgba(248, 247, 246, 0.88);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            box-shadow: 0 20px 45px rgba(30, 50, 80, 0.20);
+            text-align: center;
+        }
+
+        .brand {
+            font-size: 28px;
+            font-weight: 800;
+            color: #A5694F;
+            margin-bottom: 7px;
+        }
+
+        h1 {
+            font-size: 30px;
+            color: #A5694F;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            font-size: 14px;
+            color: #9b89a7;
+            margin-bottom: 22px;
+        }
+
+        .input-group {
+            display: flex;
+            align-items: center;
+            min-height: 60px;
+            margin: 15px 0;
+            padding: 7px 14px;
+            background: rgba(255, 247, 242, 0.95);
+            border: 1px solid #eadce9;
+            border-radius: 40px;
+            box-shadow: 0 4px 10px rgba(187, 116, 16, 0.12);
+        }
+
+        .input-icon {
+            width: 43px;
+            height: 43px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 13px;
+            border-radius: 50%;
+            background: linear-gradient(145deg, #e9c2a0, #a64510);
+            color: white;
+            font-size: 21px;
+            box-shadow: 0 4px 8px rgba(178, 119, 17, 0.3);
+        }
+
+        .input-group input {
+            flex: 1;
+            min-width: 0;
+            border: none;
+            outline: none;
+            background: transparent;
+            font-size: 14px;
+            color: #655074;
+        }
+
+        .input-group input::placeholder {
+            color: #a797ac;
+        }
+
+
+.toggle-password {
+    border: none;
+    background: transparent;
+    font-size: 19px;
+    cursor: pointer;
+    padding: 5px;
+}
+
+
+        .register-button {
+            width: 100%;
+            margin-top: 18px;
+            padding: 16px;
+            border: none;
+            border-radius: 40px;
+            background: linear-gradient(135deg, #d6a27e, #954a0d);
+            color: white;
+            font-size: 19px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 7px 15px rgba(110, 70, 155, .25);
+            transition: .2s;
+        }
+
+        .register-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(110, 70, 155, .35);
+        }
+
+        .message {
+            padding: 12px 15px;
+            margin: 12px 0 18px;
+            border-radius: 12px;
+            font-size: 14px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .success-message {
+            background: #e8f7ed;
+            color: #237342;
+            border: 1px solid #b8e4c6;
+        }
+
+        .error-message {
+            background: #fff0f0;
+            color: #b42318;
+            border: 1px solid #f2c5c5;
+        }
+
+        .login-link {
+            margin-top: 22px;
+            font-size: 14px;
+            color: #95849f;
+        }
+
+        a {
+            color: #d19542;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 480px) {
+            body {
+                justify-content: center;
+                padding: 20px 12px;
+                background-attachment: scroll;
+            }
+
+            .register-card {
+                max-width: 440px;
+                margin: auto;
+                padding: 25px 20px 30px;
+                border-radius: 25px;
+            }
+
+            h1 {
+                font-size: 27px;
+            }
+
+            .brand {
+                font-size: 25px;
+            }
+
+            .input-group {
+                min-height: 56px;
+            }
+
+            .input-icon {
+                width: 38px;
+                height: 38px;
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<main class="register-card">
+
+    <div class="brand">TraceShield ⚙️</div>
+
+    <h1>Create Account</h1>
+    <p class="subtitle">Join us and protect your digital journey</p>
+
+    <!-- Error Message -->
+    <div class="message error-message"
+         th:if="${error}"
+         th:text="${error}">
+        Registration error
+    </div>
+
+    <form th:action="@{/register}" method="post">
+
+       <!-- <div class="input-group">
+            <span class="input-icon">👤</span>
+            <input type="text"
+                   name="fullName"
+                   placeholder="Full Name"
+                   autocomplete="name"
+                   required>
+        </div>-->
+
+       <div class="input-group">
+            <span class="input-icon">🪪</span>
+            <input type="text"
+                   name="username"
+                   placeholder="Choose Username"
+                   autocomplete="username"
+                   minlength="3"
+                   required>
+        </div>
+
+        <div class="input-group">
+            <span class="input-icon">✉️</span>
+            <input type="email"
+                   name="email"
+                   placeholder="Email Address"
+                   autocomplete="email"
+                   required>
+        </div>
+
+        <div class="input-group">
+            <span class="input-icon">🔒</span>
+           <input type="password"
+                   id="password"
+                   name="password"
+                   placeholder="Create Password"
+                   autocomplete="new-password"
+                   minlength="8"
+                   required>
+                   
+            <button type="button"
+                    class="toggle-password"
+                    onclick="togglePassword('password', this)"
+                    aria-label="Show or hide password">👁️</button>
+        </div>
+
+        <div class="input-group">
+            <span class="input-icon">🔐</span>
+            <input type="password"
+                   id="confirmPassword"
+                   name="confirmPassword"
+                   placeholder="Confirm Password"
+                   autocomplete="new-password"
+                   minlength="8"
+                   required>
+            <button type="button"
+                    class="toggle-password"
+                    onclick="togglePassword('confirmPassword', this)"
+                    aria-label="Show or hide password">👁️</button>
+        </div>
+
+        <button type="submit" class="register-button">
+            Create Account →
+        </button>
+
+    </form>
+
+    <p class="login-link">
+        Already have an account?
+        <a th:href="@{/login}">Login</a>
+    </p>
+
+</main>
+
+<script>
+    function togglePassword(fieldId, button) {
+        const password = document.getElementById(fieldId);
+
+        if (password.type === "password") {
+            password.type = "text";
+        } else {
+            password.type = "password";
+        }
+    }
+</script>
+
+</body>
+</html>

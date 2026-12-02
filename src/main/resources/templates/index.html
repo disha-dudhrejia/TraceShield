@@ -1,0 +1,1999 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TraceShield | Security Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+
+<style>
+:root {
+    --cream: #f8f1e8;
+    --cream-light: #fffdf9;
+    --marron-light: #ead6c2;
+    --marron: #c49a78;
+    --brown: #8b5638;
+    --brown-dark: #613a27;
+    --chocolate: #422719;
+    --text: #38251b;
+    --muted: #806d5f;
+    --border: #e7d7c7;
+    --success: #39754a;
+    --shadow: 0 8px 25px rgba(81, 49, 29, 0.07);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: auto;
+}
+
+body {
+    margin: 0;
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    line-height: 1.6;
+}
+
+a {
+    color: inherit;
+}
+
+/* SIDEBAR */
+
+body {
+    overflow-x: hidden;
+}
+
+.app-shell {
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: 245px;
+    min-width: 245px;
+    height: 100vh;
+    position: sticky;
+    top: 0;
+    align-self: flex-start;
+    overflow-y: auto;
+    background: #ead5c0;
+    border-right: 1px solid #dcc1a8;
+    padding: 26px 18px;
+    display: flex;
+    flex-direction: column;
+}
+
+.logo {
+    font-family: Georgia, serif;
+    font-size: 27px;
+    font-weight: bold;
+    letter-spacing: -0.5px;
+    color: var(--chocolate);
+    padding: 4px 8px 32px;
+}
+
+.logo span {
+    color: #c66d2d;
+}
+
+.sidebar-label {
+    color: #9b8068;
+    font-size: 11px;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    padding: 0 12px;
+    margin: 10px 0;
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.sidebar-nav {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+}
+
+.nav-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    padding: 9px 15px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: white;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.sidebar .nav-link {
+    color: #806d5f;
+    justify-content: flex-start;
+    width: 100%;
+    padding: 12px 13px;
+    border-radius: 11px;
+}
+
+.sidebar .nav-link:hover,
+.sidebar .nav-link.active {
+    background: #f6e8da;
+    color: #9d4e1c;
+    transform: none;
+}
+
+.nav-icon {
+    width: 22px;
+    display: inline-block;
+    text-align: center;
+    margin-right: 8px;
+}
+
+.sidebar-bottom {
+    margin-top: auto;
+    padding-top: 24px;
+}
+
+.sidebar-help {
+    background: #f3e4d5;
+    padding: 16px;
+    border-radius: 14px;
+    color: #653d27;
+    margin-bottom: 14px;
+}
+
+.sidebar-help p {
+    font-size: 12px;
+    color: #998270;
+    margin: 6px 0 0;
+    line-height: 1.6;
+}
+
+.logout-form {
+    display: flex;
+    align-items: center;
+    margin: 0;
+}
+
+.logout-btn {
+    width: 100%;
+    border: 1px solid #613a27;
+    background: #613a27;
+    border-radius: 10px;
+    padding: 11px;
+    color: white;
+    cursor: pointer;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.logout-btn:hover {
+    background: #613a27;
+    color: white;
+    transform: translateY(-3px);
+    box-shadow: 0 7px 16px rgba(66, 39, 25, 0.25);
+}/* MAIN PANEL */
+
+.main-content {
+    flex: 1;
+    min-width: 0;
+    width: auto;
+    max-width: none;
+    margin: 0;
+    padding: 28px clamp(18px, 3vw, 42px);
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.topbar h2 {
+    font-family: Georgia, serif;
+    font-size: 30px;
+    color: var(--chocolate);
+    margin: 0;
+}
+
+.topbar p {
+    font-size: 13px;
+    color: var(--muted);
+    margin: 2px 0 0;
+}
+
+.status {
+    color: #e9d6c3;
+    font-size: 13px;
+    background: #fff5e8;
+    color: #39754a;
+    border-radius: 30px;
+    padding: 8px 13px;
+    white-space: nowrap;
+}
+
+.status-dot {
+    color: #9ed3a4;
+    margin-right: 6px;
+}
+
+/* VIEW SWITCHING */
+
+.view-section[hidden] {
+    display: none !important;
+}
+
+.main-content > .view-section {
+    margin-top: 22px;
+}
+
+.hero.view-section {
+    margin-top: 0;
+}
+
+/* HERO */
+
+.hero {
+    position: relative;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: 1.5fr 0.7fr;
+    align-items: center;
+    gap: 25px;
+    padding: 35px;
+    border-radius: 20px;
+    background: linear-gradient(115deg, #f0dfcd 0%, #e2c2a5 53%, #805035 100%);
+    box-shadow: var(--shadow);
+    margin-bottom: 25px;
+}
+
+.eyebrow {
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--brown);
+}
+
+h1 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(32px, 4vw, 47px);
+    line-height: 1.15;
+    margin: 10px 0;
+    color: var(--chocolate);
+}
+
+.hero p {
+    max-width: 620px;
+    color: #604635;
+    margin: 0;
+}
+
+.hero-art {
+    min-height: 135px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #fff8ef;
+    text-align: center;
+    border: 1px solid rgba(255,255,255,.3);
+    border-radius: 18px;
+    background: rgba(66,39,25,.23);
+    padding: 18px;
+}
+
+.hero-shield {
+    font-size: 49px;
+    line-height: 1.2;
+}
+
+.hero-art strong {
+    font-family: Georgia, serif;
+    font-size: 19px;
+    margin-top: 7px;
+}
+
+.hero-art span {
+    font-size: 12px;
+    opacity: .9;
+}
+
+.section-heading {
+    font-family: Georgia, serif;
+    font-size: 22px;
+    margin: 0 0 8px;
+    color: var(--chocolate);
+}
+
+.muted {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+/* PANELS */
+
+.panel {
+    background: var(--cream-light);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 26px;
+    margin-top: 22px;
+    box-shadow: var(--shadow);
+}
+
+.panel-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+}
+
+.heading-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: var(--marron-light);
+    font-size: 20px;
+    flex-shrink: 0;
+}
+
+/* SCANNER */
+
+label {
+    display: block;
+    margin: 20px 0 9px;
+    font-weight: 700;
+    font-size: 14px;
+}
+
+.input-row {
+    display: flex;
+    gap: 12px;
+}
+
+input[type="url"] {
+    flex: 1;
+    min-width: 0;
+    padding: 15px 16px;
+    border: 1px solid #ddc8b5;
+    border-radius: 10px;
+    background: white;
+    color: var(--text);
+    font-size: 15px;
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+}
+
+input[type="url"]:focus {
+    border-color: var(--brown);
+    box-shadow: 0 0 0 3px rgba(139,86,56,.13);
+}
+
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 13px 21px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--brown), var(--brown-dark));
+    color: white;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 7px 16px rgba(97,58,39,.2);
+}
+
+.button-outline {
+    background: transparent;
+    border-color: #c9a78b;
+    color: var(--brown-dark);
+}
+
+.button-outline:hover {
+    background: #f5e8db;
+}
+
+.notice {
+    margin: 17px 0 0;
+    color: var(--muted);
+    font-size: 13px;
+}
+/* STATISTICS */
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin-top: 22px;
+}
+
+.stat-card {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(145deg, #fffdf9, #f0e1d1);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 22px;
+    box-shadow: var(--shadow);
+}
+
+.stat-card::after {
+    content: "";
+    position: absolute;
+    right: -22px;
+    top: -22px;
+    width: 85px;
+    height: 85px;
+    border-radius: 50%;
+    background: rgba(196, 154, 120, .13);
+}
+
+.stat-icon {
+    font-size: 22px;
+}
+
+.stat-title {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 10px;
+}
+
+.stat-value {
+    font-family: Georgia, serif;
+    font-size: 31px;
+    font-weight: bold;
+    color: var(--brown-dark);
+    line-height: 1.3;
+    margin-top: 3px;
+}
+
+/* RISK ANALYTICS */
+
+.risk-analytics {
+    margin-top: 22px;
+}
+
+.risk-chart-layout {
+    display: grid;
+    grid-template-columns: minmax(220px, 1fr) minmax(220px, 1fr);
+    align-items: center;
+    gap: 30px;
+    margin-top: 20px;
+}
+
+.risk-chart-container {
+    position: relative;
+    width: 100%;
+    max-width: 310px;
+    margin: auto;
+}
+
+.risk-chart-container canvas {
+    width: 100% !important;
+    height: auto !important;
+}
+
+.risk-legend {
+    display: grid;
+    gap: 15px;
+}
+
+.risk-legend-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 13px 15px;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    background: #fffaf4;
+}
+
+.risk-legend-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+}
+
+.risk-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.risk-count {
+    font-family: Georgia, serif;
+    font-size: 20px;
+    font-weight: bold;
+    color: var(--brown-dark);
+}
+
+/* RESULTS */
+
+.result-panel {
+    border-top: 4px solid var(--brown);
+}
+
+.score-box {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    flex-wrap: wrap;
+    margin: 20px 0;
+    padding: 22px;
+    border-radius: 13px;
+    background: #f5e9dc;
+}
+
+.score-number {
+    font-family: Georgia, serif;
+    font-size: 35px;
+    font-weight: bold;
+    color: var(--brown-dark);
+    white-space: nowrap;
+}
+
+.score-number small {
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-size: 15px;
+    color: var(--muted);
+}
+
+.score-details {
+    flex: 1;
+    min-width: 180px;
+}
+
+.score-details p {
+    margin: 4px 0;
+}
+
+.result-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    margin-top: 18px;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+}
+
+.result-table {
+    width: 100%;
+    min-width: 390px;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.result-table th,
+.result-table td {
+    padding: 13px 15px;
+    border-bottom: 1px solid #eee2d6;
+    overflow-wrap: anywhere;
+}
+
+.result-table th {
+    background: #f1e1d1;
+    color: var(--chocolate);
+    font-size: 13px;
+}
+
+.result-table tr:last-child td {
+    border-bottom: 0;
+}
+
+.result-table tbody tr:hover {
+    background: #fcf6ef;
+}
+
+.recommendations {
+    padding-left: 22px;
+}
+
+.recommendations li {
+    margin: 14px 0;
+    padding-left: 4px;
+}
+
+.recommendations p {
+    color: var(--muted);
+    margin: 4px 0;
+}
+
+.error-panel {
+    border-left: 4px solid #b94a48;
+    background: #fff3f0;
+}
+
+.quick-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 22px;
+}
+
+/* RECENT ASSESSMENTS */
+
+.recent-panel {
+    margin-top: 24px;
+}
+
+.recent-table {
+    width: 100%;
+    min-width: 650px;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.recent-table th,
+.recent-table td {
+    padding: 14px 15px;
+    border-bottom: 1px solid #eee2d6;
+    overflow-wrap: anywhere;
+}
+
+.recent-table th {
+    background: #f1e1d1;
+    color: var(--chocolate);
+    font-size: 13px;
+}
+
+.recent-table tbody tr:hover {
+    background: #fcf6ef;
+}
+
+.recent-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.risk-label {
+    display: inline-block;
+    padding: 5px 11px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.risk-low {
+    background: #e3f0e5;
+    color: #39754a;
+}
+
+.risk-medium {
+    background: #fff0ce;
+    color: #956719;
+}
+
+.risk-high {
+    background: #f8e3d9;
+    color: #a65a35;
+}
+
+.risk-critical {
+    background: #f5dddd;
+    color: #a33f3f;
+}
+
+.recent-footer {
+    display: flex;
+    justify-content: center;
+    margin-top: 20px;
+}
+
+.empty {
+    text-align: center;
+    padding: 30px 12px;
+    color: var(--muted);
+    line-height: 1.8;
+}
+
+.empty-icon {
+    font-size: 35px;
+    margin-bottom: 8px;
+}
+
+/* FOOTER */
+
+footer {
+    margin-top: 28px;
+    border-radius: 14px;
+    padding: 25px 15px;
+    text-align: center;
+    background: #efe1d2;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 13px;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 800px) {
+    .app-shell {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        position: relative;
+        width: 100%;
+        min-width: 0;
+        height: auto;
+        padding: 14px;
+    }
+
+    .sidebar .logo {
+        padding: 4px 8px 12px;
+    }
+
+    .sidebar-label,
+    .sidebar-bottom {
+        display: none;
+    }
+
+    .sidebar-nav {
+        flex-direction: row;
+        overflow-x: auto;
+    }
+
+    .sidebar .nav-link {
+        white-space: nowrap;
+        width: auto;
+    }
+
+    .main-content {
+        padding: 18px 14px;
+    }
+
+    .topbar h2 {
+        font-size: 24px;
+    }
+
+    .hero {
+        grid-template-columns: 1fr;
+        padding: 25px 21px;
+    }
+
+    .hero-art {
+        min-height: 110px;
+    }
+
+    .panel {
+        padding: 20px;
+    }
+
+    .input-row {
+        flex-direction: column;
+    }
+
+    input[type="url"] {
+        width: 100%;
+    }
+
+    .input-row .button {
+        width: 100%;
+    }
+
+    .stats {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .stat-card {
+        padding: 18px;
+    }
+
+    .quick-actions .button {
+        flex: 1 1 100%;
+    }
+
+    .risk-chart-layout {
+        grid-template-columns: 1fr;
+        gap: 22px;
+    }
+
+    .risk-chart-container {
+        max-width: 270px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition: none !important;
+    }
+}
+/* TOP RIGHT PROFILE */
+
+.profile-area {
+    position: relative;
+    z-index: 100;
+}
+
+.profile-button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 13px;
+    background: #fff8ef;
+    border: 1px solid #ead7c3;
+    border-radius: 50px;
+    color: #613a27;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.25s ease;
+}
+
+.profile-button:hover {
+    background: #f3e4d5;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(97, 58, 39, 0.12);
+}
+
+.profile-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 39px;
+    height: 39px;
+    background: #ead5c0;
+    border-radius: 50%;
+    font-size: 19px;
+}
+
+.profile-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    line-height: 1.4;
+}
+
+.profile-info strong {
+    font-size: 13px;
+    color: #613a27;
+}
+
+.profile-info small {
+    font-size: 11px;
+    color: #98775c;
+}
+
+.profile-arrow {
+    font-size: 13px;
+    margin-left: 5px;
+    transition: transform 0.2s ease;
+}
+
+.profile-area.open .profile-arrow {
+    transform: rotate(180deg);
+}
+
+/* PROFILE DROPDOWN */
+
+.profile-dropdown {
+    position: absolute;
+    top: calc(100% + 12px);
+    right: 0;
+    width: 290px;
+    background: #fffaf4;
+    border: 1px solid #ead7c3;
+    border-radius: 17px;
+    padding: 17px;
+    box-shadow: 0 14px 35px rgba(66, 39, 25, 0.15);
+
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-8px);
+
+    transition: all 0.22s ease;
+}
+
+.profile-area.open .profile-dropdown {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.profile-header {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 5px 2px 12px;
+}
+
+.profile-avatar-large {
+    width: 54px;
+    height: 54px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #ead5c0;
+    border-radius: 50%;
+    font-size: 25px;
+}
+
+.profile-header strong {
+    color: #613a27;
+    font-size: 16px;
+}
+
+.profile-header p {
+    margin: 3px 0 0;
+    color: #98775c;
+    font-size: 12px;
+}
+
+.profile-divider {
+    height: 1px;
+    background: #eadfd3;
+    margin: 12px 0;
+}
+
+.profile-detail {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 8px;
+    border-radius: 10px;
+    transition: background 0.2s ease;
+}
+
+.profile-detail:hover {
+    background: #f5e9dd;
+}
+
+.profile-detail > span {
+    font-size: 20px;
+}
+
+.profile-detail div {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.profile-detail strong {
+    font-size: 13px;
+    color: #613a27;
+}
+
+.profile-detail small {
+    font-size: 11px;
+    color: #98775c;
+}
+
+.profile-dropdown form {
+    margin: 0;
+}
+
+.profile-logout {
+    width: 100%;
+    border: 1px solid #e2c5ac;
+    border-radius: 10px;
+    padding: 11px;
+    background: transparent;
+    color: #8b5638;
+    font-family: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.profile-logout:hover {
+    background: linear-gradient(135deg, #8b5638, #613a27);
+    color: white;
+    transform: translateY(-1px);
+    box-shadow: 0 5px 13px rgba(97, 58, 39, 0.15);
+}
+/* ALL LOGOUT BUTTONS - SAME AS ASSESS WEBSITE BUTTON */
+
+.logout-btn,
+.profile-logout {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    width: 100%;
+    padding: 13px 21px;
+
+    border: 1px solid transparent;
+    border-radius: 10px;
+
+    background: linear-gradient(135deg, #8b5638, #613a27);
+    color: white;
+
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+
+    cursor: pointer;
+
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.logout-btn:hover,
+.profile-logout:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 7px 16px rgba(97,58,39,.2);
+}
+
+.grade-card {
+    min-width: 0;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    text-align: left;
+    margin-left: 24px;
+}
+
+.grade-letter {
+    font-family: Georgia, serif;
+    font-size: 36px;
+    font-weight: bold;
+    color: var(--brown-dark);
+    line-height: 1.2;
+}
+</style>
+</head>
+
+<body th:attr="data-active-section=${activeSection != null ? activeSection : 'dashboard'}">
+
+<div class="app-shell">
+
+    <aside class="sidebar">
+        <div class="logo">🛡 Trace<span>Shield</span></div>
+
+        <div class="sidebar-label">Workspace</div>
+
+        <nav class="nav-links sidebar-nav">
+            <a href="#" class="nav-link active" data-view="dashboard">
+                <span class="nav-icon">▦</span>Dashboard
+            </a>
+
+            <a href="#" class="nav-link" data-view="scanner">
+                <span class="nav-icon">⌕</span>Website Scanner
+            </a>
+
+            <a href="#" class="nav-link" data-view="history">
+                <span class="nav-icon">◷</span>Scan History
+            </a>
+
+            <a href="#" class="nav-link" data-view="insights">
+                <span class="nav-icon">◉</span>Security Insights
+            </a>
+        </nav>
+
+       <div class="sidebar-bottom">
+            <!--<div class="sidebar-help">
+                <strong>Website Protection</strong>
+                <p>Review security configuration and improve protection with actionable recommendations.</p>
+            </div>-->
+
+            <form th:action="@{/logout}" method="post" class="logout-form">
+                <button type="submit" class="logout-btn">↪ Logout</button>
+            </form>
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <div class="topbar">
+            <div>
+                <h2>Security Dashboard</h2>
+                <p>Monitor, assess and improve website security.</p>
+            </div>
+
+            <div class="profile-area">
+
+    <button type="button" class="profile-button" id="profileToggle">
+        <span class="profile-avatar">👤</span>
+
+        <span class="profile-info">
+         <strong th:text="${profileFullName != null && !profileFullName.isEmpty() ? profileFullName : (profileUsername != null ? profileUsername : 'My Profile')}">
+             My Profile
+        </strong>
+
+<small th:text="${profileUsername != null ? '@' + profileUsername : 'Account Settings'}">
+    Account Settings
+</small>
+        </span>
+
+        <span class="profile-arrow">⌄</span>
+    </button>
+
+    <div class="profile-dropdown" id="profileDropdown">
+
+        <div class="profile-header">
+            <div class="profile-avatar-large">👤</div>
+
+            <div>
+               <strong th:text="${profileFullName != null && !profileFullName.isEmpty() ? profileFullName : 'My Account'}">
+    My Account
+</strong>
+
+<p th:text="${profileUsername != null ? '@' + profileUsername : 'TraceShield User'}">
+    TraceShield User
+</p>
+            </div>
+        </div>
+
+        <div class="profile-divider"></div>
+
+        <div class="profile-detail">
+            <span>🛡️</span>
+            <div>
+                <strong>Security Dashboard</strong>
+                <small>Website security workspace</small>
+            </div>
+        </div>
+
+        
+        <div class="profile-detail">
+    <span>✉️</span>
+    <div>
+        <strong>Email</strong>
+        <small th:text="${profileEmail != null ? profileEmail : 'Email not available'}">
+            Email
+        </small>
+    </div>
+</div>
+
+<div class="profile-detail">
+    <span>🛡️</span>
+    <div>
+        <strong>Role</strong>
+        <small th:text="${profileRole != null ? profileRole : 'USER'}">
+            USER
+        </small>
+    </div>
+</div>
+        <div class="profile-divider"></div>
+
+        <form th:action="@{/logout}" method="post">
+            <button type="submit" class="profile-logout">
+                ↪ Logout
+            </button>
+        </form>
+
+    </div>
+
+</div>
+        </div>
+
+        <!-- WELCOME SECTION -->
+
+        <section class="hero view-section"
+                 id="welcomeSection"
+                 data-section="dashboard">
+
+            <div>
+                <div class="eyebrow">Website Security Assessment</div>
+
+                <h1>Safer Websites.<br>Stronger Tomorrow.</h1>
+
+                <p>
+                    Check website security headers, review HTTPS configuration,
+                    and discover practical recommendations from one simple dashboard.
+                </p>
+            </div>
+
+            <div class="hero-art" aria-label="Website protection">
+                <div class="hero-shield">🛡️</div>
+                <strong>Security starts here</strong>
+                <span>Assess · Understand · Improve</span>
+            </div>
+
+        </section>
+
+        <!-- ASSESSMENT ERROR -->
+
+        <section class="panel error-panel view-section"
+                 id="assessmentError"
+                 data-section="scanner"
+                 th:if="${assessmentError}"
+                 role="alert">
+
+            <h2 class="section-heading">Assessment could not be completed</h2>
+            <p th:text="${assessmentError}"></p>
+
+        </section>
+
+        <!-- WEBSITE SCANNER -->
+
+        <section class="panel view-section"
+                 id="scannerSection"
+                 data-section="scanner">
+
+            <div class="panel-heading">
+                <span class="heading-icon">🔎</span>
+
+                <div>
+                    <h2 class="section-heading">Assess a Website</h2>
+                    <div class="muted">Start a new security configuration assessment.</div>
+                </div>
+            </div>
+
+<form id="apiScannerForm">
+                <label for="website">Website URL</label>
+
+                <div class="input-row">
+                    <input
+                        id="website"
+                        name="website"
+                        type="url"
+                        placeholder="https://example.com"
+                        autocomplete="url"
+                        required>
+
+                    <button class="button" type="submit">
+                        🔍 Assess Website
+                    </button>
+                </div>
+
+            </form>
+            <div id="apiLoading" class="notice" hidden>
+    Assessing website security... Please wait.
+</div>
+
+<div id="apiError" class="panel error-panel" hidden role="alert">
+    <strong>Assessment Failed</strong>
+    <p id="apiErrorMessage"></p>
+</div>
+
+<section id="apiResultsPanel"
+         class="panel result-panel"
+         hidden
+         aria-live="polite">
+
+    <div class="panel-heading">
+        <span class="heading-icon">📊</span>
+        <div>
+            <h2 class="section-heading">Assessment Results</h2>
+            <div class="muted">
+                Website: <strong id="apiWebsite"></strong>
+            </div>
+        </div>
+    </div>
+
+    <div class="score-box">
+        <div>
+            <div class="muted">Security Score</div>
+            <div class="score-number">
+                <span id="apiScore">0</span>
+                <small>/ 100</small>
+            </div>
+        </div>
+
+        <div class="grade-card">
+            <div class="muted">Security Grade</div>
+            <div class="grade-letter" id="apiGrade">F</div>
+            <div class="muted" id="apiGradeRating"></div>
+        </div>
+
+        <div class="score-details">
+            <p><strong>Risk Level:</strong> <span id="apiRisk"></span></p>
+        </div>
+    </div>
+
+    <h3 class="section-heading">Security Checks</h3>
+
+    <div class="result-table-wrap">
+        <table class="result-table">
+            <thead>
+                <tr>
+                    <th>Security Check</th>
+                    <th>Result</th>
+                </tr>
+            </thead>
+            <tbody id="apiChecksBody"></tbody>
+        </table>
+    </div>
+
+    <h3 class="section-heading" style="margin-top:25px;">
+        Recommendations
+    </h3>
+
+    <ul class="recommendations" id="apiRecommendations"></ul>
+
+    <p class="notice">
+        This score reflects the checks implemented in TraceShield.
+        It is not a complete security audit.
+    </p>
+</section>
+            <p class="notice">
+                🔒 Only assess websites you own or have explicit permission to test.
+                Results indicate configuration checks, not a complete security audit.
+            </p>
+
+        </section>
+
+        <!-- DASHBOARD STATISTICS -->
+
+        <section class="stats view-section"
+                 id="statsSection"
+                 data-section="dashboard"
+                 aria-label="Dashboard overview">
+
+            <div class="stat-card">
+                <div class="stat-icon">🛡️</div>
+                <div class="stat-title">Total Assessments</div>
+
+                <div class="stat-value"
+                     th:text="${totalAssessments != null ? totalAssessments : 0}">
+                    0
+                </div>
+
+                <div class="muted">Total saved website scans</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">✓</div>
+                <div class="stat-title">Security Header Checks</div>
+                <div class="stat-value">10</div>
+                <div class="muted">Checks included in the assessment</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon">📄</div>
+                <div class="stat-title">Saved Reports</div>
+
+                <div class="stat-value"
+                     th:text="${savedReports != null ? savedReports : 0}">
+                    0
+                </div>
+
+                <div class="muted">Reports available for saved scans</div>
+            </div>
+
+        </section>
+
+        <!-- SECURITY INSIGHTS -->
+
+        <section class="panel risk-analytics view-section"
+                 id="insightsSection"
+                 data-section="insights">
+
+            <div class="panel-heading">
+                <span class="heading-icon">📊</span>
+
+                <div>
+                    <h2 class="section-heading">Security Risk Overview</h2>
+                    <div class="muted">Distribution of all saved website scans by risk level.</div>
+                </div>
+            </div>
+
+            <div class="risk-chart-layout">
+
+                <div class="risk-chart-container">
+                    <canvas id="riskChart"
+                            role="img"
+                            aria-label="Risk chart showing Low, Medium, High and Critical scans">
+                    </canvas>
+                </div>
+
+                <div class="risk-legend">
+
+                    <div class="risk-legend-item">
+                        <div class="risk-legend-label">
+                            <span class="risk-dot" style="background:#6b9875;"></span>
+                            Low Risk
+                        </div>
+                        <span class="risk-count"
+                              th:text="${lowCount != null ? lowCount : 0}">0</span>
+                    </div>
+
+                    <div class="risk-legend-item">
+                        <div class="risk-legend-label">
+                            <span class="risk-dot" style="background:#d5a34d;"></span>
+                            Medium Risk
+                        </div>
+                        <span class="risk-count"
+                              th:text="${mediumCount != null ? mediumCount : 0}">0</span>
+                    </div>
+
+                    <div class="risk-legend-item">
+                        <div class="risk-legend-label">
+                            <span class="risk-dot" style="background:#c77b55;"></span>
+                            High Risk
+                        </div>
+                        <span class="risk-count"
+                              th:text="${highCount != null ? highCount : 0}">0</span>
+                    </div>
+
+                    <div class="risk-legend-item">
+                        <div class="risk-legend-label">
+                            <span class="risk-dot" style="background:#a84d4d;"></span>
+                            Critical Risk
+                        </div>
+                        <span class="risk-count"
+                              th:text="${criticalCount != null ? criticalCount : 0}">0</span>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- ASSESSMENT RESULTS -->
+
+        <section class="panel result-panel view-section"
+                 id="latest-results"
+                 data-section="scanner"
+                 th:if="${results}">
+
+            <div class="panel-heading">
+                <span class="heading-icon">📊</span>
+
+                <div>
+                    <h2 class="section-heading">Assessment Results</h2>
+                    <div class="muted">
+                        Website:
+                        <strong th:text="${website}">Website URL</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="score-box" th:if="${securityScore != null}">
+
+                <div>
+                    <div class="muted">Security Score</div>
+
+                    <div class="score-number">
+                        <span th:text="${securityScore}">0</span>
+                        <small>/ 100</small>
+                    </div>
+                </div>
+
+                <div class="grade-card" th:if="${securityGrade != null}">
+    <div class="muted">Security Grade</div>
+
+    <div class="grade-letter" th:text="${securityGrade}">A</div>
+
+    <div class="muted"
+         th:text="${securityGrade == 'A' ? 'Excellent' :
+         (securityGrade == 'B' ? 'Good' :
+         (securityGrade == 'C' ? 'Average' :
+         (securityGrade == 'D' ? 'Poor' : 'Critical')))}">
+        Excellent
+    </div>
+</div>
+
+                <div class="score-details">
+                    <p>
+                        <strong>Risk Level:</strong>
+                        <span th:text="${riskLevel}">Not assessed</span>
+                    </p>
+
+                    <p>
+                        <strong>Summary:</strong>
+                        <span th:text="${riskSummary}">Assessment summary</span>
+                    </p>
+                </div>
+            </div>
+
+            <h3 class="section-heading">Security Checks</h3>
+
+            <div class="result-table-wrap">
+                <table class="result-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Security Check</th>
+                            <th scope="col">Result</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr th:each="item : ${results}">
+                            <td th:text="${item.key}">Check</td>
+                            <td th:text="${item.value}">Status</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div th:if="${recommendations != null}">
+                <h3 class="section-heading" style="margin-top:25px;">
+                    Recommendations
+                </h3>
+
+                <ul class="recommendations">
+                    <li th:each="item : ${recommendations}">
+                        <strong th:text="${item.key}">Recommendation</strong>
+                        <p th:text="${item.value}">Recommendation details</p>
+                    </li>
+                </ul>
+            </div>
+
+            <p class="notice">
+                This score reflects the checks implemented in TraceShield.
+                It does not guarantee that a website is secure or insecure.
+            </p>
+
+        </section>
+                <!-- SCAN HISTORY -->
+
+        <section class="panel recent-panel view-section"
+                 id="historySection"
+                 data-section="history">
+
+            <div class="panel-heading">
+                <span class="heading-icon">🕘</span>
+
+                <div>
+                    <h2 class="section-heading">Recent Assessments</h2>
+                    <div class="muted">Your 5 most recently saved website scans.</div>
+                </div>
+            </div>
+
+            <!-- Recent scans table -->
+
+            <div th:if="${recentScans != null and !recentScans.isEmpty()}">
+
+                <div class="result-table-wrap">
+                    <table class="recent-table">
+
+                        <thead>
+                            <tr>
+                                <th>Website</th>
+                                <th>Security Score</th>
+                                <th>Risk Level</th>
+                                <th>Scan Date</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <tr th:each="scan : ${recentScans}">
+
+                                <td>
+                                    <strong th:text="${scan.website}">Website URL</strong>
+                                </td>
+
+                                <td>
+                                    <strong>
+                                        <span th:text="${scan.securityScore}">0</span>/100
+                                    </strong>
+                                </td>
+
+                                <td>
+                                    <span
+                                        class="risk-label"
+                                        th:classappend="${scan.riskLevel == 'Low' ? ' risk-low' :
+                                            (scan.riskLevel == 'Medium' ? ' risk-medium' :
+                                            (scan.riskLevel == 'High' ? ' risk-high' : ' risk-critical'))}"
+                                        th:text="${scan.riskLevel}">
+                                        Risk
+                                    </span>
+                                </td>
+
+                                <td th:text="${scan.scannedAt}">Scan Date</td>
+
+                            </tr>
+                        </tbody>
+
+                    </table>
+                </div>
+
+                <div class="recent-footer">
+                    <a th:href="@{/history}" class="button button-outline">
+                        View Full Scan History →
+                    </a>
+                </div>
+
+            </div>
+
+            <!-- Empty state -->
+
+            <div class="empty"
+                 th:if="${recentScans == null or recentScans.isEmpty()}">
+
+                <div class="empty-icon">📋</div>
+
+                <strong>No assessments yet</strong>
+
+                <div>Run your first website assessment to see it here.</div>
+
+                <a th:href="@{/history}"
+                   class="button button-outline"
+                   style="margin-top:15px;">
+                    Open Scan History →
+                </a>
+
+            </div>
+
+        </section>
+
+        <!-- FOOTER -->
+
+        <footer>
+            <strong>TraceShield</strong> · Website Security Configuration Assessment
+            <br>
+            Built to make security checks clearer and more actionable.
+        </footer>
+
+    </main>
+</div>
+
+<!-- SIDEBAR VIEW SWITCHING -->
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const navItems = document.querySelectorAll(".nav-link[data-view]");
+    const sections = document.querySelectorAll(".view-section");
+
+    const views = {
+        dashboard: [
+            "welcomeSection",
+            "statsSection"
+        ],
+
+        scanner: [
+            "scannerSection",
+            "assessmentError",
+            "latest-results"
+        ],
+
+        history: [
+            "historySection"
+        ],
+
+        insights: [
+            "insightsSection"
+        ]
+    };
+
+    function showView(viewName) {
+
+        // Hide all view sections
+        sections.forEach(function(section) {
+            section.hidden = true;
+        });
+
+        // Show selected view
+        if (views[viewName]) {
+            views[viewName].forEach(function(id) {
+                const section = document.getElementById(id);
+
+                if (section) {
+                    section.hidden = false;
+                }
+            });
+        }
+
+        // Update active sidebar button
+        navItems.forEach(function(item) {
+            item.classList.remove("active");
+
+            if (item.dataset.view === viewName) {
+                item.classList.add("active");
+            }
+        });
+
+        // Resize chart when Insights is opened
+        if (viewName === "insights") {
+            const canvas = document.getElementById("riskChart");
+
+            if (canvas && window.Chart) {
+                const chart = Chart.getChart(canvas);
+
+                if (chart) {
+                    setTimeout(function() {
+                        chart.resize();
+                    }, 50);
+                }
+            }
+        }
+    }
+
+    // Click sidebar links
+    navItems.forEach(function(item) {
+        item.addEventListener("click", function(event) {
+            event.preventDefault();
+            showView(this.dataset.view);
+        });
+    });
+
+
+// REST API Scanner Integration
+
+const scannerForm = document.getElementById("apiScannerForm");
+
+if (scannerForm) {
+
+    scannerForm.addEventListener("submit", async function(event) {
+
+        event.preventDefault();
+
+        const websiteInput = document.getElementById("website");
+        const submitButton = scannerForm.querySelector("button[type='submit']");
+
+        const loading = document.getElementById("apiLoading");
+        const errorPanel = document.getElementById("apiError");
+        const errorMessage = document.getElementById("apiErrorMessage");
+        const resultsPanel = document.getElementById("apiResultsPanel");
+
+        const website = websiteInput.value.trim();
+
+        loading.hidden = false;
+        errorPanel.hidden = true;
+        resultsPanel.hidden = true;
+        submitButton.disabled = true;
+
+        const originalButtonText = submitButton.textContent;
+        submitButton.textContent = "Assessing...";
+
+        try {
+
+            const response = await fetch("/api/assess", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                credentials: "same-origin",
+                body: JSON.stringify({
+                    url: website
+                })
+            });
+
+            const contentType = response.headers.get("content-type") || "";
+
+            if (!contentType.includes("application/json")) {
+                throw new Error(
+                    "API returned an unexpected response. Please check your login session."
+                );
+            }
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.error || "Assessment failed.");
+            }
+
+            // Basic assessment details
+
+            document.getElementById("apiWebsite").textContent = data.website;
+            document.getElementById("apiScore").textContent = data.securityScore;
+            document.getElementById("apiGrade").textContent = data.securityGrade;
+            document.getElementById("apiRisk").textContent = data.riskLevel;
+
+            // Grade rating
+
+            const gradeRatings = {
+                A: "Excellent",
+                B: "Good",
+                C: "Average",
+                D: "Poor",
+                F: "Critical"
+            };
+
+            document.getElementById("apiGradeRating").textContent =
+                gradeRatings[data.securityGrade] || "Not available";
+
+            // Security checks table
+
+            const checksBody = document.getElementById("apiChecksBody");
+            checksBody.replaceChildren();
+
+            Object.entries(data.assessmentResults).forEach(function(item) {
+
+                const row = document.createElement("tr");
+                const nameCell = document.createElement("td");
+                const resultCell = document.createElement("td");
+
+                nameCell.textContent = item[0];
+                resultCell.textContent = item[1];
+
+                row.appendChild(nameCell);
+                row.appendChild(resultCell);
+
+                checksBody.appendChild(row);
+            });
+
+            // Recommendations
+
+            const recommendationsList =
+                document.getElementById("apiRecommendations");
+
+            recommendationsList.replaceChildren();
+
+            Object.entries(data.recommendations).forEach(function(item) {
+
+                const listItem = document.createElement("li");
+                const heading = document.createElement("strong");
+                const description = document.createElement("p");
+
+                heading.textContent = item[0];
+                description.textContent = item[1];
+
+                listItem.appendChild(heading);
+                listItem.appendChild(description);
+
+                recommendationsList.appendChild(listItem);
+            });
+
+            resultsPanel.hidden = false;
+
+            // Open scanner view and show results
+
+            showView("scanner");
+
+            resultsPanel.scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+
+        } catch (error) {
+
+            errorMessage.textContent = error.message;
+            errorPanel.hidden = false;
+
+        } finally {
+
+            loading.hidden = true;
+            submitButton.disabled = false;
+            submitButton.textContent = originalButtonText;
+
+        }
+
+    });
+
+}
+
+
+    // Profile dropdown
+
+const profileArea = document.querySelector(".profile-area");
+const profileToggle = document.getElementById("profileToggle");
+
+if (profileArea && profileToggle) {
+
+    profileToggle.addEventListener("click", function(event) {
+        event.stopPropagation();
+        profileArea.classList.toggle("open");
+    });
+
+    document.addEventListener("click", function(event) {
+        if (!profileArea.contains(event.target)) {
+            profileArea.classList.remove("open");
+        }
+    });
+
+}
+    // Default page
+    // Open the section selected by the controller
+const activeSection = document.body.dataset.activeSection || "dashboard";
+
+showView(activeSection);
+
+});
+</script>
+
+<!-- RISK CHART -->
+
+<script th:inline="javascript">
+
+const lowCount = /*[[${lowCount}]]*/ 0;
+const mediumCount = /*[[${mediumCount}]]*/ 0;
+const highCount = /*[[${highCount}]]*/ 0;
+const criticalCount = /*[[${criticalCount}]]*/ 0;
+const totalScans = /*[[${totalAssessments}]]*/ 0;
+
+const centerTextPlugin = {
+
+    id: "centerText",
+
+    afterDraw(chart) {
+
+        const {ctx, chartArea} = chart;
+
+        if (!chartArea) return;
+
+        const centerX = (chartArea.left + chartArea.right) / 2;
+        const centerY = (chartArea.top + chartArea.bottom) / 2;
+
+        ctx.save();
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        ctx.font = "bold 30px Georgia";
+        ctx.fillStyle = "#613a27";
+        ctx.fillText(totalScans, centerX, centerY - 10);
+
+        ctx.font = "13px Segoe UI";
+        ctx.fillStyle = "#806d5f";
+        ctx.fillText("TOTAL SCANS", centerX, centerY + 17);
+
+        ctx.restore();
+    }
+};
+
+const chartCanvas = document.getElementById("riskChart");
+
+if (chartCanvas && typeof Chart !== "undefined") {
+
+    new Chart(chartCanvas, {
+
+        type: "doughnut",
+
+        data: {
+            labels: ["Low", "Medium", "High", "Critical"],
+
+            datasets: [{
+                data: [
+                    lowCount,
+                    mediumCount,
+                    highCount,
+                    criticalCount
+                ],
+
+                backgroundColor: [
+                    "#6b9875",
+                    "#d5a34d",
+                    "#c77b55",
+                    "#a84d4d"
+                ],
+
+                borderColor: "#fffdf9",
+                borderWidth: 4,
+                hoverOffset: 8
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            cutout: "70%",
+
+            plugins: {
+                legend: {
+                    display: false
+                },
+
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return context.label + ": " +
+                                   context.parsed + " scans";
+                        }
+                    }
+                }
+            }
+        },
+
+        plugins: [centerTextPlugin]
+
+    });
+
+}
+</script>
+
+</body>
+</html>
